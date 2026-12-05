@@ -31,9 +31,20 @@ jobs:
     steps:
       - name: Le site répond
         run: |
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.leszines.fr/)
-          echo "Page d'accueil : $code"
-          [ "$code" = "200" ] || { echo "::error::La page d'accueil répond $code au lieu de 200"; exit 1; }
+          # « || true » : sans lui, un curl en échec (domaine introuvable) arrêtait l'étape avant
+          # le message d'erreur, et l'alerte ne disait pas pourquoi le site était tombé.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.leszines.fr/ || true)
+          echo "Page d'accueil : ${code:-aucune réponse}"
+          if [ "$code" != "200" ]; then
+            # Le 4 décembre 2026, le site a disparu parce qu'OVH avait suspendu le domaine
+            # (« client hold », renouvellement non payé). Le registre des .fr le dit d'emblée :
+            # on joint son statut à l'alerte pour savoir tout de suite où chercher.
+            # jq (présent sur les machines de GitHub) lit le statut du domaine lui-même ; la réponse
+            # en contient d'autres, ceux des contacts et des serveurs de noms.
+            statut=$(curl -sS --max-time 20 https://rdap.nic.fr/domain/leszines.fr | jq -r '.status | join(", ")' 2>/dev/null || true)
+            echo "::error::La page d'accueil répond '${code:-rien}' au lieu de 200. Statut du domaine au registre .fr : ${statut:-illisible}. Un statut « hold » veut dire domaine suspendu chez OVH."
+            exit 1
+          fi
 
       - name: Les tarifs se chargent
         run: |

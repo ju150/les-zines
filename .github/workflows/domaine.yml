@@ -1,0 +1,31 @@
+# Le nom de domaine leszines.fr est-il en règle ?
+#
+# Le 4 décembre 2026, au lendemain de son échéance annuelle, OVH a suspendu le domaine faute de
+# renouvellement payé : site, formulaire de réservation et messagerie contact@leszines.fr ont
+# disparu d'un coup. Les rappels d'OVH partaient vers une adresse que personne ne lisait.
+#
+# Ce contrôle interroge chaque lundi le registre des .fr et échoue (GitHub envoie alors un
+# e-mail) quand l'échéance est à 30 jours ou moins, ou quand le domaine est suspendu. Il ne
+# coûte rien et ne dépend ni de Cloudflare ni d'OVH. Détail et seuils : scripts/domain-check.mjs.
+
+name: Échéance du domaine leszines.fr
+
+on:
+  schedule:
+    - cron: '41 6 * * 1' # le lundi matin ; décalé de l'heure pile, plus encombrée chez GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  domaine:
+    name: Échéance et statut au registre des .fr
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/domain-check.mjs

@@ -104,7 +104,11 @@ compte et le site est resté hors ligne sans que personne ne soit prévenu. Depu
 GitHub Actions ([`surveillance.yml`](.github/workflows/surveillance.yml)), indépendant de
 Cloudflare, vérifie chaque heure que les pages répondent, que les tarifs viennent bien de la
 feuille, que la route de réservation s'exécute, que l'apex redirige vers `www` et que la
-messagerie du domaine (MX, clé DKIM d'envoi) est intacte.
+messagerie du domaine (MX, clé DKIM d'envoi) est intacte. Le 4 décembre 2026, c'est le nom de
+domaine lui-même qui a lâché : OVH l'a suspendu au lendemain de son échéance, faute de
+renouvellement payé. Depuis, un [contrôle hebdomadaire](.github/workflows/domaine.yml) interroge
+le registre des `.fr` et alerte 30 jours avant l'échéance (le 3 décembre) ou dès que le domaine
+est suspendu, et l'alerte horaire joint le statut du domaine quand le site ne répond plus.
 
 ## Qualité
 
@@ -118,6 +122,7 @@ messagerie du domaine (MX, clé DKIM d'envoi) est intacte.
 | `npm run indexnow -- --dry-run` | montre ce qui serait signalé à Bing, sans rien envoyer |
 | `npm run tarifs:ecart` | compare le fichier de secours des tarifs à la feuille du propriétaire |
 | `npm run tarifs:sync` | recopie la feuille dans `src/data/rates.json` (à relire, puis pousser) |
+| `npm run domaine` | échéance et statut du domaine `leszines.fr` au registre des `.fr` |
 
 La [CI](.github/workflows/ci.yml) les exécute à chaque push et à chaque pull request, et
 [gitleaks](https://github.com/gitleaks/gitleaks) y scanne tous les commits de l'historique.
